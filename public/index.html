@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jejak Harian — Catatan Belajar, Pengalaman & Aktivitas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            surface: {
+              light: '#FAFAFA',
+              dark: '#0B1120',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 dark:bg-indigo-500 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="book-open-check" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-semibold tracking-tight truncate">Jejak Harian</h1>
+          <p class="hidden sm:block text-xs text-slate-500 dark:text-slate-400 truncate">Belajar • Pengalaman • Aktivitas</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="tab-write-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="pen-line" class="w-3.5 h-3.5"></i>
+          <span>Tulis</span>
+        </button>
+        <button id="tab-history-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 flex items-center gap-1.5">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i>
+          <span>Riwayat</span>
+          <span id="nav-count-badge" class="ml-0.5 text-[11px] px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">0</span>
+        </button>
+        <button id="open-api-modal-btn" type="button" title="Pengaturan API, Database & Hosting Gratis" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1.5">
+          <span id="api-status-dot" class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+          <span class="hidden sm:inline">API &amp; DB</span>
+        </button>
+        <button id="theme-toggle-btn" type="button" aria-label="Ganti tema" class="p-2 rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 transition-colors">
+          <i data-lucide="moon" id="theme-icon-moon" class="w-4 h-4"></i>
+          <i data-lucide="sun" id="theme-icon-sun" class="w-4 h-4 hidden"></i>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Compact Stats Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+          <span>Total Catatan</span>
+          <i data-lucide="layers" class="w-4 h-4 text-indigo-500"></i>
+        </div>
+        <p id="stat-total" class="text-2xl font-bold tracking-tight">0</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+          <span>Streak Harian</span>
+          <i data-lucide="flame" class="w-4 h-4 text-amber-500"></i>
+        </div>
+        <p class="text-2xl font-bold tracking-tight"><span id="stat-streak">0</span> <span class="text-xs font-medium text-slate-500 dark:text-slate-400">hari</span></p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+          <span>7 Hari Terakhir</span>
+          <i data-lucide="calendar-check" class="w-4 h-4 text-emerald-500"></i>
+        </div>
+        <p id="stat-week" class="text-2xl font-bold tracking-tight">0</p>
+      </div>
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs font-medium mb-1">
+          <span>Mode Data</span>
+          <i data-lucide="database" class="w-4 h-4 text-slate-500"></i>
+        </div>
+        <p id="stat-mode" class="text-sm sm:text-base font-semibold tracking-tight truncate mt-1 text-slate-700 dark:text-slate-200">Lokal (Siap API)</p>
+      </div>
+    </section>
+
+    <!-- VIEW: Write / Today's Journal -->
+    <section id="view-write" class="fade-in space-y-5">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h2 id="form-heading" class="text-lg font-semibold tracking-tight">Catatan Hari Ini</h2>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Refleksi singkat biar setiap hari terasa punya makna dan progres.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="entry-date" type="date" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm font-medium focus:ring-2 focus:ring-indigo-500/30">
+            <button id="cancel-edit-btn" type="button" class="hidden px-3 py-1.5 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300">
+              Batal Edit
+            </button>
+          </div>
+        </div>
+
+        <form id="journal-form" class="space-y-4">
+          <!-- Mood Selector -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">Suasana hati hari ini</label>
+            <div id="mood-selector" class="flex flex-wrap gap-2">
+              <button type="button" data-mood="senang" class="mood-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all hover:bg-slate-50 dark:hover:bg-slate-800">
+                <span>😊</span><span>Senang</span>
+              </button>
+              <button type="button" data-mood="tenang" class="mood-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all hover:bg-slate-50 dark:hover:bg-slate-800">
+                <span>😌</span><span>Tenang</span>
+              </button>
+              <button type="button" data-mood="produktif" class="mood-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all hover:bg-slate-50 dark:hover:bg-slate-800">
+                <span>🚀</span><span>Produktif</span>
+              </button>
+              <button type="button" data-mood="lelah" class="mood-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all hover:bg-slate-50 dark:hover:bg-slate-800">
+                <span>😮‍💨</span><span>Lelah</span>
+              </button>
+              <button type="button" data-mood="tantangan" class="mood-btn px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all hover:bg-slate-50 dark:hover:bg-slate-800">
+                <span>⚡</span><span>Tantangan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3 Core Journal Pillars -->
+          <div class="grid grid-cols-1 gap-4">
+            <div class="rounded-2xl border border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/40 dark:bg-indigo-950/20 p-4">
+              <label for="input-learned" class="flex items-center gap-2 text-sm font-semibold text-indigo-900 dark:text-indigo-200 mb-2">
+                <span class="w-6 h-6 rounded-lg bg-indigo-100 dark:bg-indigo-900/70 text-indigo-600 dark:text-indigo-300 flex items-center justify-center">
+                  <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                </span>
+                Hari ini belajar apa saja?
+              </label>
+              <textarea id="input-learned" rows="3" placeholder="Tulis konsep baru, insight, materi kuliah, atau pelajaran hidup hari ini..." class="w-full rounded-xl border border-indigo-200/70 dark:border-indigo-800/70 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/30 resize-y"></textarea>
+            </div>
+
+            <div class="rounded-2xl border border-amber-100 dark:border-amber-900/50 bg-amber-50/40 dark:bg-amber-950/20 p-4">
+              <label for="input-experienced" class="flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-200 mb-2">
+                <span class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/70 text-amber-600 dark:text-amber-300 flex items-center justify-center">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                </span>
+                Apa yang dialami hari ini?
+              </label>
+              <textarea id="input-experienced" rows="3" placeholder="Ceritakan momen berkesan, interaksi, kendala, atau hal yang bikin kamu berpikir..." class="w-full rounded-xl border border-amber-200/70 dark:border-amber-800/70 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-amber-500/30 resize-y"></textarea>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-100 dark:border-emerald-900/50 bg-emerald-50/40 dark:bg-emerald-950/20 p-4">
+              <label for="input-done" class="flex items-center gap-2 text-sm font-semibold text-emerald-900 dark:text-emerald-200 mb-2">
+                <span class="w-6 h-6 rounded-lg bg-emerald-100 dark:bg-emerald-900/70 text-emerald-600 dark:text-emerald-300 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                </span>
+                Apa yang sudah dilakukan hari ini?
+              </label>
+              <textarea id="input-done" rows="3" placeholder="Daftar progres, tugas selesai, olahraga, atau pencapaian kecil hari ini..." class="w-full rounded-xl border border-emerald-200/70 dark:border-emerald-800/70 bg-white dark:bg-slate-900 px-3.5 py-2.5 text-sm placeholder:text-slate-400 focus:ring-2 focus:ring-emerald-500/30 resize-y"></textarea>
+            </div>
+          </div>
+
+          <!-- Tags -->
+          <div>
+            <label for="tag-input" class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">Tag / Topik (tekan Enter untuk menambah)</label>
+            <div class="flex flex-wrap items-center gap-2 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50">
+              <div id="active-tags" class="flex flex-wrap gap-1.5"></div>
+              <input id="tag-input" type="text" placeholder="contoh: coding, kampus, olahraga" class="flex-1 min-w-[140px] bg-transparent px-1.5 py-1 text-xs sm:text-sm">
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-[11px] text-slate-400">Saran:</span>
+              <button type="button" data-quick-tag="belajar" class="quick-tag text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">#belajar</button>
+              <button type="button" data-quick-tag="coding" class="quick-tag text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">#coding</button>
+              <button type="button" data-quick-tag="kampus" class="quick-tag text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">#kampus</button>
+              <button type="button" data-quick-tag="olahraga" class="quick-tag text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">#olahraga</button>
+              <button type="button" data-quick-tag="refleksi" class="quick-tag text-[11px] px-2 py-0.5 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">#refleksi</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+            <p id="form-error" class="text-xs text-rose-600 dark:text-rose-400 font-medium hidden"></p>
+            <div class="flex items-center gap-2 sm:ml-auto">
+              <button id="reset-form-btn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                Bersihkan
+              </button>
+              <button id="submit-entry-btn" type="submit" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-indigo-500 dark:hover:bg-indigo-600 text-white shadow-sm transition-colors flex items-center gap-2">
+                <i data-lucide="save" class="w-4 h-4"></i>
+                <span id="submit-btn-label">Simpan Catatan</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Weekly Activity Chart -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-sm sm:text-base font-semibold tracking-tight">Ringkasan 7 Hari Terakhir</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Distribusi kategori catatan yang terisi per hari</p>
+          </div>
+        </div>
+        <div class="relative h-56 w-full">
+          <canvas id="weekly-chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW: History & Search -->
+    <section id="view-history" class="hidden fade-in space-y-4">
+      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Cari catatan belajar, pengalaman, aktivitas, atau tag..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500/30">
+          </div>
+          <select id="filter-mood" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm focus:ring-2 focus:ring-indigo-500/30">
+            <option value="">Semua Mood</option>
+            <option value="senang">😊 Senang</option>
+            <option value="tenang">😌 Tenang</option>
+            <option value="produktif">🚀 Produktif</option>
+            <option value="lelah">😮‍💨 Lelah</option>
+            <option value="tantangan">⚡ Tantangan</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap gap-1.5" id="category-filters">
+            <button type="button" data-filter="all" class="cat-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition-colors">Semua</button>
+            <button type="button" data-filter="learned" class="cat-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 transition-colors">Belajar</button>
+            <button type="button" data-filter="experienced" class="cat-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors">Pengalaman</button>
+            <button type="button" data-filter="done" class="cat-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">Dilakukan</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="export-json-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i><span>JSON</span>
+            </button>
+            <button id="export-csv-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i><span>CSV</span>
+            </button>
+            <label for="import-json-input" class="cursor-pointer px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-1">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i><span>Impor</span>
+            </label>
+            <input id="import-json-input" type="file" accept=".json" class="hidden">
+          </div>
+        </div>
+      </div>
+
+      <div id="entries-list" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <!-- API, Database & Free Hosting Modal -->
+  <div id="api-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl">
+      <div class="sticky top-0 bg-white dark:bg-slate-900 px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold">Koneksi API, Database &amp; Hosting Gratis</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Rekomendasi gratis: Vercel (Hosting + API) &amp; Supabase (PostgreSQL)</p>
+        </div>
+        <button id="close-api-modal-btn" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <div class="flex flex-wrap gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-3">
+          <button type="button" data-modal-tab="connect" class="modal-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white dark:bg-white dark:text-slate-900">Koneksi API</button>
+          <button type="button" data-modal-tab="sql" class="modal-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Skema SQL</button>
+          <button type="button" data-modal-tab="deploy" class="modal-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">Panduan Deploy</button>
+        </div>
+
+        <!-- Tab: Connect -->
+        <div id="modal-panel-connect" class="space-y-4">
+          <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            Saat ini aplikasi berjalan dalam <strong>Mode Lokal</strong> agar langsung bisa dipakai. Jika kamu sudah deploy endpoint HTTPS publik (misalnya Supabase REST API atau API Vercel milikmu), masukkan URL-nya di bawah.
+          </p>
+          <div class="space-y-3">
+            <div>
+              <label for="api-url-input" class="block text-xs font-medium mb-1">Base URL Endpoint HTTPS</label>
+              <input id="api-url-input" type="url" placeholder="https://namaproject.supabase.co/rest/v1/journal_entries" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm">
+            </div>
+            <div>
+              <label for="api-key-input" class="block text-xs font-medium mb-1">Anon / API Key (Opsional, untuk Supabase)</label>
+              <input id="api-key-input" type="password" placeholder="eyJhbGciOiJIUzI1NiIs..." class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs sm:text-sm">
+            </div>
+          </div>
+          <p id="api-connect-feedback" class="text-xs font-medium hidden"></p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button id="save-api-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">
+              Hubungkan &amp; Sinkronkan
+            </button>
+            <button id="disconnect-api-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+              Kembali ke Mode Lokal
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab: SQL Schema -->
+        <div id="modal-panel-sql" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <p class="text-xs text-slate-600 dark:text-slate-300">Jalankan query ini di <strong>SQL Editor</strong> Supabase / Neon PostgreSQL:</p>
+            <button id="copy-sql-btn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Salin</span>
+            </button>
+          </div>
+          <pre id="sql-schema-code" class="text-[11px] leading-relaxed bg-slate-950 text-slate-100 p-4 rounded-xl overflow-x-auto">CREATE TABLE IF NOT EXISTS journal_entries (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  entry_date DATE NOT NULL DEFAULT CURRENT_DATE,
+  mood TEXT DEFAULT 'produktif',
+  learned TEXT DEFAULT '',
+  experienced TEXT DEFAULT '',
+  done TEXT DEFAULT '',
+  tags TEXT[] DEFAULT '{}',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_journal_entry_date
+  ON journal_entries (entry_date DESC);</pre>
+        </div>
+
+        <!-- Tab: Deploy Guide -->
+        <div id="modal-panel-deploy" class="hidden space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-semibold text-slate-900 dark:text-white">1. Buat Database Gratis di Supabase</p>
+            <p class="text-xs">Daftar di supabase.com, buat proyek baru (tier gratis), lalu jalankan SQL dari tab <strong>Skema SQL</strong>. Salin <code class="px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700">SUPABASE_URL</code> dan <code class="px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700">SUPABASE_ANON_KEY</code>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-semibold text-slate-900 dark:text-white">2. Deploy API + UI Gratis di Vercel</p>
+            <p class="text-xs">Ekstrak file proyek <code class="px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-700">jejak-harian-fullstack.zip</code> yang disertakan, upload ke GitHub, lalu import ke vercel.com dan isi environment variables Supabase.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-1">
+            <p class="font-semibold text-slate-900 dark:text-white">3. Endpoint REST API Siap Pakai</p>
+            <ul class="text-xs list-disc list-inside space-y-0.5">
+              <li><code>GET /api/entries</code> — ambil semua catatan</li>
+              <li><code>POST /api/entries</code> — tambah catatan baru</li>
+              <li><code>PUT /api/entries/:id</code> — ubah catatan</li>
+              <li><code>DELETE /api/entries/:id</code> — hapus catatan</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="space-y-1">
+        <h3 class="text-base font-semibold">Hapus catatan ini?</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Catatan yang dihapus tidak dapat dikembalikan.</p>
+      </div>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancel-delete-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">Batal</button>
+        <button id="confirm-delete-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-lg transition-all"></div>
+
+  <script>
+    const STORAGE_KEY = 'jejak_harian_entries_v1';
+    const API_CONFIG_KEY = 'jejak_harian_api_config_v1';
+    const THEME_KEY = 'jejak_harian_theme_v1';
+
+    const MOOD_META = {
+      senang: { emoji: '😊', label: 'Senang', color: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800' },
+      tenang: { emoji: '😌', label: 'Tenang', color: 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:border-sky-800' },
+      produktif: { emoji: '🚀', label: 'Produktif', color: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/40 dark:text-indigo-300 dark:border-indigo-800' },
+      lelah: { emoji: '😮‍💨', label: 'Lelah', color: 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700' },
+      tantangan: { emoji: '⚡', label: 'Tantangan', color: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800' },
+    };
+
+    function getLocalDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function createSampleEntries() {
+      return [
+        {
+          id: 'sample-1',
+          entry_date: getLocalDateStr(0),
+          mood: 'produktif',
+          learned: 'Memahami cara menghubungkan frontend dengan REST API serverless dan database PostgreSQL gratis di Supabase.',
+          experienced: 'Sempat bingung memilih stack hosting gratis, akhirnya ketemu kombinasi Vercel + Supabase yang ringan dan mudah di-deploy.',
+          done: 'Membuat struktur tabel database, merancang UI jurnal harian yang bersih, dan menguji fitur pencarian catatan.',
+          tags: ['coding', 'api', 'database'],
+          created_at: new Date().toISOString()
+        },
+        {
+          id: 'sample-2',
+          entry_date: getLocalDateStr(-1),
+          mood: 'senang',
+          learned: 'Pentingnya menulis refleksi singkat 5 menit setiap malam supaya progres belajar lebih terasa.',
+          experienced: 'Obrolan santai sore sambil evaluasi target minggu ini ternyata bikin pikiran lebih lega.',
+          done: 'Merapikan catatan kuliah dan menyelesaikan latihan ringan 30 menit.',
+          tags: ['refleksi', 'kampus'],
+          created_at: new Date(Date.now() - 86400000).toISOString()
+        }
+      ];
+    }
+
+    const state = {
+      entries: [],
+      activeTab: 'write',
+      selectedMood: 'produktif',
+      activeTags: [],
+      editingId: null,
+      deletingId: null,
+      searchQuery: '',
+      categoryFilter: 'all',
+      moodFilter: '',
+      apiConfig: { url: '', key: '' },
+      chart: null
+    };
+
+    function safeLoadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSaveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        // Ignore storage errors inside restricted preview contexts
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Gagal menyalin teks.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDateID(dateStr) {
+      if (!dateStr) return '-';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function isApiActive() {
+      return Boolean(state.apiConfig && state.apiConfig.url && state.apiConfig.url.startsWith('https://'));
+    }
+
+    function buildApiHeaders() {
+      const headers = { 'Content-Type': 'application/json' };
+      if (state.apiConfig.key) {
+        headers['apikey'] = state.apiConfig.key;
+        headers['Authorization'] = `Bearer ${state.apiConfig.key}`;
+      }
+      return headers;
+    }
+
+    async function syncFromApi() {
+      if (!isApiActive()) return { ok: false, message: 'URL API harus HTTPS.' };
+      try {
+        const res = await fetch(state.apiConfig.url, { method: 'GET', headers: buildApiHeaders() });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (Array.isArray(data.data) ? data.data : []);
+        state.entries = items.map(normalizeEntry);
+        safeSaveJSON(STORAGE_KEY, state.entries);
+        renderAll();
+        return { ok: true, message: `Terhubung! ${items.length} catatan berhasil dimuat.` };
+      } catch (err) {
+        return { ok: false, message: `Gagal terhubung ke API (${err.message}). Menggunakan data lokal.` };
+      }
+    }
+
+    function normalizeEntry(e) {
+      return {
+        id: String(e.id || `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+        entry_date: e.entry_date || e.date || getLocalDateStr(0),
+        mood: MOOD_META[e.mood] ? e.mood : 'produktif',
+        learned: e.learned || '',
+        experienced: e.experienced || '',
+        done: e.done || '',
+        tags: Array.isArray(e.tags) ? e.tags : [],
+        created_at: e.created_at || new Date().toISOString()
+      };
+    }
+
+    async function persistCreate(entry) {
+      if (isApiActive()) {
+        try {
+          const res = await fetch(state.apiConfig.url, {
+            method: 'POST',
+            headers: { ...buildApiHeaders(), 'Prefer': 'return=representation' },
+            body: JSON.stringify({
+              entry_date: entry.entry_date,
+              mood: entry.mood,
+              learned: entry.learned,
+              experienced: entry.experienced,
+              done: entry.done,
+              tags: entry.tags
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const saved = await res.json();
+          const row = Array.isArray(saved) ? saved[0] : (saved.data || saved);
+          return normalizeEntry({ ...entry, ...row });
+        } catch (err) {
+          showToast('API tidak terjangkau, disimpan lokal sementara.');
+        }
+      }
+      return entry;
+    }
+
+    async function persistUpdate(entry) {
+      if (isApiActive()) {
+        try {
+          const isSupabase = state.apiConfig.url.includes('supabase.co');
+          const url = isSupabase ? `${state.apiConfig.url}?id=eq.${encodeURIComponent(entry.id)}` : `${state.apiConfig.url}/${encodeURIComponent(entry.id)}`;
+          const method = isSupabase ? 'PATCH' : 'PUT';
+          const res = await fetch(url, {
+            method,
+            headers: buildApiHeaders(),
+            body: JSON.stringify({
+              entry_date: entry.entry_date,
+              mood: entry.mood,
+              learned: entry.learned,
+              experienced: entry.experienced,
+              done: entry.done,
+              tags: entry.tags
+            })
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        } catch (err) {
+          showToast('API tidak terjangkau, perubahan disimpan lokal.');
+        }
+      }
+      return entry;
+    }
+
+    async function persistDelete(id) {
+      if (isApiActive()) {
+        try {
+          const isSupabase = state.apiConfig.url.includes('supabase.co');
+          const url = isSupabase ? `${state.apiConfig.url}?id=eq.${encodeURIComponent(id)}` : `${state.apiConfig.url}/${encodeURIComponent(id)}`;
+          const res = await fetch(url, { method: 'DELETE', headers: buildApiHeaders() });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        } catch (err) {
+          showToast('API tidak terjangkau, dihapus dari penyimpanan lokal.');
+        }
+      }
+    }
+
+    function computeStreak() {
+      const dates = new Set(state.entries.map(e => e.entry_date));
+      let streak = 0;
+      const cursor = new Date();
+      const todayStr = getLocalDateStr(0);
+      if (!dates.has(todayStr)) cursor.setDate(cursor.getDate() - 1);
+      while (true) {
+        const y = cursor.getFullYear();
+        const m = String(cursor.getMonth() + 1).padStart(2, '0');
+        const d = String(cursor.getDate()).padStart(2, '0');
+        const key = `${y}-${m}-${d}`;
+        if (dates.has(key)) {
+          streak++;
+          cursor.setDate(cursor.getDate() - 1);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function renderStats() {
+      const total = state.entries.length;
+      const weekStart = getLocalDateStr(-6);
+      const weekCount = state.entries.filter(e => e.entry_date >= weekStart).length;
+      document.getElementById('stat-total').textContent = String(total);
+      document.getElementById('nav-count-badge').textContent = String(total);
+      document.getElementById('stat-streak').textContent = String(computeStreak());
+      document.getElementById('stat-week').textContent = String(weekCount);
+
+      const dot = document.getElementById('api-status-dot');
+      const modeText = document.getElementById('stat-mode');
+      if (isApiActive()) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+        modeText.textContent = 'API HTTPS Aktif';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 shrink-0';
+        modeText.textContent = 'Lokal (Siap API)';
+      }
+    }
+
+    function renderChart() {
+      const canvas = document.getElementById('weekly-chart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const labels = [];
+      const learnedData = [];
+      const expData = [];
+      const doneData = [];
+
+      for (let i = -6; i <= 0; i++) {
+        const ds = getLocalDateStr(i);
+        const dt = new Date();
+        dt.setDate(dt.getDate() + i);
+        labels.push(dt.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' }));
+        const dayEntries = state.entries.filter(e => e.entry_date === ds);
+        learnedData.push(dayEntries.filter(e => e.learned.trim()).length);
+        expData.push(dayEntries.filter(e => e.experienced.trim()).length);
+        doneData.push(dayEntries.filter(e => e.done.trim()).length);
+      }
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(51,65,85,0.45)' : 'rgba(226,232,240,0.8)';
+
+      if (state.chart) state.chart.destroy();
+      state.chart = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Belajar', data: learnedData, backgroundColor: '#6366f1', borderRadius: 6, maxBarThickness: 22 },
+            { label: 'Pengalaman', data: expData, backgroundColor: '#f59e0b', borderRadius: 6, maxBarThickness: 22 },
+            { label: 'Dilakukan', data: doneData, backgroundColor: '#10b981', borderRadius: 6, maxBarThickness: 22 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: textColor, boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { family: 'Inter', size: 12 } }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0, color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function renderMoodButtons() {
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        const mood = btn.dataset.mood;
+        const active = mood === state.selectedMood;
+        btn.className = 'mood-btn px-3 py-1.5 rounded-xl border text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-all ' +
+          (active
+            ? 'bg-slate-900 text-white border-slate-900 dark:bg-white dark:text-slate-900 dark:border-white shadow-sm'
+            : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800');
+      });
+    }
+
+    function renderActiveTags() {
+      const container = document.getElementById('active-tags');
+      container.innerHTML = state.activeTags.map(tag => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800">
+          #${escapeHtml(tag)}
+          <button type="button" data-remove-tag="${escapeHtml(tag)}" class="hover:text-rose-500">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </span>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function getFilteredEntries() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return [...state.entries]
+        .sort((a, b) => (b.entry_date || '').localeCompare(a.entry_date || '') || (b.created_at || '').localeCompare(a.created_at || ''))
+        .filter(e => {
+          if (state.moodFilter && e.mood !== state.moodFilter) return false;
+          if (state.categoryFilter === 'learned' && !e.learned.trim()) return false;
+          if (state.categoryFilter === 'experienced' && !e.experienced.trim()) return false;
+          if (state.categoryFilter === 'done' && !e.done.trim()) return false;
+          if (!q) return true;
+          const hay = `${e.learned} ${e.experienced} ${e.done} ${e.tags.join(' ')} ${e.entry_date}`.toLowerCase();
+          return hay.includes(q);
+        });
+    }
+
+    function renderEntries() {
+      const container = document.getElementById('entries-list');
+      const items = getFilteredEntries();
+      if (!items.length) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center space-y-2">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Belum ada catatan yang cocok</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mulai tulis catatan hari ini atau ubah kata kunci pencarianmu.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(entry => {
+        const mood = MOOD_META[entry.mood] || MOOD_META.produktif;
+        const tagsHtml = entry.tags.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">#${escapeHtml(t)}</span>`).join('');
+        return `
+          <article class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm font-semibold tracking-tight">${escapeHtml(formatDateID(entry.entry_date))}</h3>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full border ${mood.color}">${mood.emoji} ${mood.label}</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="edit" data-id="${escapeHtml(entry.id)}" title="Edit catatan" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-indigo-600 transition-colors">
+                  <i data-lucide="pencil" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-action="copy" data-id="${escapeHtml(entry.id)}" title="Salin teks catatan" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-emerald-600 transition-colors">
+                  <i data-lucide="copy" class="w-4 h-4"></i>
+                </button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(entry.id)}" title="Hapus catatan" class="p-1.5 rounded-lg text-slate-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 transition-colors">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              ${entry.learned.trim() ? `
+                <div class="rounded-xl bg-indigo-50/60 dark:bg-indigo-950/25 border border-indigo-100 dark:border-indigo-900/50 p-3.5">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-indigo-700 dark:text-indigo-300 mb-1">Belajar</p>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(entry.learned)}</p>
+                </div>` : ''}
+              ${entry.experienced.trim() ? `
+                <div class="rounded-xl bg-amber-50/60 dark:bg-amber-950/25 border border-amber-100 dark:border-amber-900/50 p-3.5">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300 mb-1">Pengalaman</p>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(entry.experienced)}</p>
+                </div>` : ''}
+              ${entry.done.trim() ? `
+                <div class="rounded-xl bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-100 dark:border-emerald-900/50 p-3.5">
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-emerald-700 dark:text-emerald-300 mb-1">Dilakukan</p>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line leading-relaxed">${escapeHtml(entry.done)}</p>
+                </div>` : ''}
+            </div>
+
+            ${tagsHtml ? `<div class="flex flex-wrap gap-1.5 pt-1">${tagsHtml}</div>` : ''}
+          </article>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      const writeSec = document.getElementById('view-write');
+      const histSec = document.getElementById('view-history');
+      const writeBtn = document.getElementById('tab-write-btn');
+      const histBtn = document.getElementById('tab-history-btn');
+
+      if (tab === 'write') {
+        writeSec.classList.remove('hidden');
+        histSec.classList.add('hidden');
+        writeBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center gap-1.5';
+        histBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 flex items-center gap-1.5';
+        renderChart();
+      } else {
+        writeSec.classList.add('hidden');
+        histSec.classList.remove('hidden');
+        histBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors bg-slate-900 text-white dark:bg-white dark:text-slate-900 flex items-center gap-1.5';
+        writeBtn.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 flex items-center gap-1.5';
+        renderEntries();
+      }
+    }
+
+    function resetForm() {
+      state.editingId = null;
+      state.selectedMood = 'produktif';
+      state.activeTags = [];
+      document.getElementById('entry-date').value = getLocalDateStr(0);
+      document.getElementById('input-learned').value = '';
+      document.getElementById('input-experienced').value = '';
+      document.getElementById('input-done').value = '';
+      document.getElementById('tag-input').value = '';
+      document.getElementById('form-heading').textContent = 'Catatan Hari Ini';
+      document.getElementById('submit-btn-label').textContent = 'Simpan Catatan';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      document.getElementById('form-error').classList.add('hidden');
+      renderMoodButtons();
+      renderActiveTags();
+    }
+
+    function addTag(raw) {
+      const clean = raw.trim().toLowerCase().replace(/^#+/, '').replace(/,/g, '');
+      if (!clean || state.activeTags.includes(clean)) return;
+      state.activeTags.push(clean);
+      renderActiveTags();
+    }
+
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      document.getElementById('theme-icon-moon').classList.toggle('hidden', isDark);
+      document.getElementById('theme-icon-sun').classList.toggle('hidden', !isDark);
+      safeSaveJSON(THEME_KEY, theme);
+      if (state.activeTab === 'write') renderChart();
+    }
+
+    function renderAll() {
+      renderStats();
+      renderMoodButtons();
+      renderActiveTags();
+      renderEntries();
+      renderChart();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function initEvents() {
+      document.getElementById('tab-write-btn').addEventListener('click', () => switchTab('write'));
+      document.getElementById('tab-history-btn').addEventListener('click', () => switchTab('history'));
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', () => {
+        const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+        applyTheme(next);
+      });
+
+      document.getElementById('mood-selector').addEventListener('click', (e) => {
+        const btn = e.target.closest('.mood-btn');
+        if (!btn) return;
+        state.selectedMood = btn.dataset.mood;
+        renderMoodButtons();
+      });
+
+      document.getElementById('tag-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault();
+          addTag(e.target.value);
+          e.target.value = '';
+        }
+      });
+
+      document.getElementById('active-tags').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-remove-tag]');
+        if (!btn) return;
+        const target = btn.dataset.removeTag;
+        state.activeTags = state.activeTags.filter(t => t !== target);
+        renderActiveTags();
+      });
+
+      document.querySelectorAll('.quick-tag').forEach(btn => {
+        btn.addEventListener('click', () => addTag(btn.dataset.quickTag));
+      });
+
+      document.getElementById('reset-form-btn').addEventListener('click', resetForm);
+      document.getElementById('cancel-edit-btn').addEventListener('click', resetForm);
+
+      document.getElementById('journal-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const learned = document.getElementById('input-learned').value.trim();
+        const experienced = document.getElementById('input-experienced').value.trim();
+        const done = document.getElementById('input-done').value.trim();
+        const entryDate = document.getElementById('entry-date').value || getLocalDateStr(0);
+        const errEl = document.getElementById('form-error');
+
+        if (!learned && !experienced && !done) {
+          errEl.textContent = 'Isi minimal satu kolom (belajar, pengalaman, atau aktivitas) sebelum menyimpan.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+
+        const pendingTag = document.getElementById('tag-input').value.trim();
+        if (pendingTag) {
+          addTag(pendingTag);
+          document.getElementById('tag-input').value = '';
+        }
+
+        if (state.editingId) {
+          const idx = state.entries.findIndex(item => item.id === state.editingId);
+          if (idx !== -1) {
+            const updated = {
+              ...state.entries[idx],
+              entry_date: entryDate,
+              mood: state.selectedMood,
+              learned,
+              experienced,
+              done,
+              tags: [...state.activeTags]
+            };
+            state.entries[idx] = await persistUpdate(updated);
+            showToast('Catatan berhasil diperbarui!');
+          }
+        } else {
+          const newEntry = normalizeEntry({
+            id: `local-${Date.now()}`,
+            entry_date: entryDate,
+            mood: state.selectedMood,
+            learned,
+            experienced,
+            done,
+            tags: [...state.activeTags],
+            created_at: new Date().toISOString()
+          });
+          const saved = await persistCreate(newEntry);
+          state.entries.unshift(saved);
+          showToast('Catatan harian tersimpan!');
+        }
+
+        safeSaveJSON(STORAGE_KEY, state.entries);
+        resetForm();
+        renderAll();
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderEntries();
+      });
+
+      document.getElementById('filter-mood').addEventListener('change', (e) => {
+        state.moodFilter = e.target.value;
+        renderEntries();
+      });
+
+      document.getElementById('category-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('.cat-filter-btn');
+        if (!btn) return;
+        state.categoryFilter = btn.dataset.filter;
+        document.querySelectorAll('.cat-filter-btn').forEach(b => {
+          const active = b.dataset.filter === state.categoryFilter;
+          b.className = 'cat-filter-btn px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ' +
+            (active
+              ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+              : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300');
+        });
+        renderEntries();
+      });
+
+      document.getElementById('entries-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const entry = state.entries.find(item => item.id === id);
+        if (!entry) return;
+
+        if (btn.dataset.action === 'edit') {
+          state.editingId = entry.id;
+          state.selectedMood = entry.mood;
+          state.activeTags = [...entry.tags];
+          document.getElementById('entry-date').value = entry.entry_date;
+          document.getElementById('input-learned').value = entry.learned;
+          document.getElementById('input-experienced').value = entry.experienced;
+          document.getElementById('input-done').value = entry.done;
+          document.getElementById('form-heading').textContent = 'Edit Catatan';
+          document.getElementById('submit-btn-label').textContent = 'Simpan Perubahan';
+          document.getElementById('cancel-edit-btn').classList.remove('hidden');
+          renderMoodButtons();
+          renderActiveTags();
+          switchTab('write');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (btn.dataset.action === 'copy') {
+          const text = [
+            `📅 ${formatDateID(entry.entry_date)}`,
+            entry.learned ? `💡 Belajar: ${entry.learned}` : '',
+            entry.experienced ? `✨ Pengalaman: ${entry.experienced}` : '',
+            entry.done ? `✅ Dilakukan: ${entry.done}` : '',
+            entry.tags.length ? `🏷️ Tag: ${entry.tags.map(t => '#' + t).join(' ')}` : ''
+          ].filter(Boolean).join('\n\n');
+          copyText(text, 'Catatan disalin ke clipboard!');
+        } else if (btn.dataset.action === 'delete') {
+          state.deletingId = id;
+          const modal = document.getElementById('delete-modal');
+          modal.classList.remove('hidden');
+          modal.classList.add('flex');
+        }
+      });
+
+      document.getElementById('cancel-delete-btn').addEventListener('click', () => {
+        state.deletingId = null;
+        const modal = document.getElementById('delete-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+
+      document.getElementById('confirm-delete-btn').addEventListener('click', async () => {
+        if (!state.deletingId) return;
+        const id = state.deletingId;
+        state.deletingId = null;
+        document.getElementById('delete-modal').classList.add('hidden');
+        document.getElementById('delete-modal').classList.remove('flex');
+        await persistDelete(id);
+        state.entries = state.entries.filter(item => item.id !== id);
+        safeSaveJSON(STORAGE_KEY, state.entries);
+        renderAll();
+        showToast('Catatan dihapus.');
+      });
+
+      // Export & Import
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        downloadFile(`jejak-harian-${getLocalDateStr(0)}.json`, JSON.stringify(state.entries, null, 2), 'application/json');
+        showToast('File JSON diunduh.');
+      });
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const csvEscape = v => `"${String(v || '').replace(/"/g, '""')}"`;
+        const rows = [['tanggal', 'mood', 'belajar', 'pengalaman', 'dilakukan', 'tags'].join(',')];
+        state.entries.forEach(e => {
+          rows.push([e.entry_date, e.mood, e.learned, e.experienced, e.done, e.tags.join(';')].map(csvEscape).join(','));
+        });
+        downloadFile(`jejak-harian-${getLocalDateStr(0)}.csv`, rows.join('\n'), 'text/csv;charset=utf-8;');
+        showToast('File CSV diunduh.');
+      });
+
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!Array.isArray(parsed)) throw new Error('Format harus array JSON');
+            const normalized = parsed.map(normalizeEntry);
+            state.entries = normalized;
+            safeSaveJSON(STORAGE_KEY, state.entries);
+            renderAll();
+            showToast(`${normalized.length} catatan berhasil diimpor.`);
+          } catch (err) {
+            showToast('File JSON tidak valid.');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // API Modal
+      const apiModal = document.getElementById('api-modal');
+      document.getElementById('open-api-modal-btn').addEventListener('click', () => {
+        document.getElementById('api-url-input').value = state.apiConfig.url || '';
+        document.getElementById('api-key-input').value = state.apiConfig.key || '';
+        document.getElementById('api-connect-feedback').classList.add('hidden');
+        apiModal.classList.remove('hidden');
+        apiModal.classList.add('flex');
+      });
+
+      document.getElementById('close-api-modal-btn').addEventListener('click', () => {
+        apiModal.classList.add('hidden');
+        apiModal.classList.remove('flex');
+      });
+
+      apiModal.addEventListener('click', (e) => {
+        if (e.target === apiModal) {
+          apiModal.classList.add('hidden');
+          apiModal.classList.remove('flex');
+        }
+      });
+
+      document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.modalTab;
+          document.querySelectorAll('.modal-tab-btn').forEach(b => {
+            const active = b.dataset.modalTab === target;
+            b.className = 'modal-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium ' +
+              (active ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800');
+          });
+          ['connect', 'sql', 'deploy'].forEach(p => {
+            document.getElementById(`modal-panel-${p}`).classList.toggle('hidden', p !== target);
+          });
+        });
+      });
+
+      document.getElementById('save-api-btn').addEventListener('click', async () => {
+        const url = document.getElementById('api-url-input').value.trim().replace(/\/+$/, '');
+        const key = document.getElementById('api-key-input').value.trim();
+        const fb = document.getElementById('api-connect-feedback');
+        if (!url.startsWith('https://')) {
+          fb.textContent = 'Masukkan URL endpoint publik yang dimulai dengan https://';
+          fb.className = 'text-xs font-medium text-rose-600 dark:text-rose-400';
+          return;
+        }
+        state.apiConfig = { url, key };
+        safeSaveJSON(API_CONFIG_KEY, state.apiConfig);
+        fb.textContent = 'Mencoba menghubungkan...';
+        fb.className = 'text-xs font-medium text-slate-600 dark:text-slate-300';
+        const result = await syncFromApi();
+        fb.textContent = result.message;
+        fb.className = 'text-xs font-medium ' + (result.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400');
+        renderStats();
+      });
+
+      document.getElementById('disconnect-api-btn').addEventListener('click', () => {
+        state.apiConfig = { url: '', key: '' };
+        safeSaveJSON(API_CONFIG_KEY, state.apiConfig);
+        document.getElementById('api-url-input').value = '';
+        document.getElementById('api-key-input').value = '';
+        const fb = document.getElementById('api-connect-feedback');
+        fb.textContent = 'Kembali ke mode penyimpanan lokal.';
+        fb.className = 'text-xs font-medium text-slate-600 dark:text-slate-300';
+        renderStats();
+      });
+
+      document.getElementById('copy-sql-btn').addEventListener('click', () => {
+        copyText(document.getElementById('sql-schema-code').textContent, 'Skema SQL disalin!');
+      });
+    }
+
+    function initApp() {
+      const savedTheme = safeLoadJSON(THEME_KEY, 'light');
+      applyTheme(savedTheme);
+
+      state.apiConfig = safeLoadJSON(API_CONFIG_KEY, { url: '', key: '' });
+      const savedEntries = safeLoadJSON(STORAGE_KEY, null);
+      state.entries = Array.isArray(savedEntries) && savedEntries.length > 0
+        ? savedEntries.map(normalizeEntry)
+        : createSampleEntries();
+
+      document.getElementById('entry-date').value = getLocalDateStr(0);
+      initEvents();
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
