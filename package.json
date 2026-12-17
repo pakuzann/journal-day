@@ -1,0 +1,13 @@
+{
+  "name": "jejak-harian-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi catatan harian (belajar, pengalaman, aktivitas) dengan REST API serverless dan Supabase PostgreSQL.",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}
